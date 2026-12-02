@@ -4,8 +4,9 @@ The Backproof runner restores your latest Postgres backup in a throwaway contain
 
 | Way | Runs | Good for |
 | --- | --- | --- |
-| [Agent on a server](#install-on-a-server) | All the time, asking Backproof what's due about every 30 seconds | A VPS, Dokploy, Coolify or any Linux host with Docker |
+| [Agent on a server](#install-on-a-server) | All the time, asking Backproof what's due about every 30 seconds | A VPS or any Linux host with Docker |
 | [One-shot](#one-shot-with-cron-or-systemd) | When a timer starts it, then exits | A host where you'd rather run cron or a systemd timer |
+| [Docker Compose platform](#docker-compose-on-a-platform) | All the time, like the agent | Dokploy, Coolify, Portainer and other platforms that deploy a Compose file |
 | [GitHub Actions](#github-actions) | On a workflow schedule | Teams without a server to spare |
 | [GitLab CI](#gitlab-ci) | On a pipeline schedule | GitLab users, with Docker-in-Docker |
 
@@ -98,6 +99,37 @@ volumes:
 The runner reads its settings from the read-only `/etc/backproof` mount. Leave out `--env-file`, so the token doesn't end up in the container's configuration, where `docker inspect` shows it.
 
 The runner needs the Docker socket to start its throwaway Postgres containers. Those containers have no network access and no published ports.
+
+## Docker Compose on a platform
+
+Dokploy, Coolify and Portainer deploy a Compose file and keep its environment variables in their UI. The runner then needs no install script and no `/etc/backproof`:
+
+1. Open **Add runner > Docker Compose** in the [dashboard](https://app.backproof.dev) and create a token. It also holds the runner's private key, which Backproof never sees.
+2. Create a Compose service on your platform with this file:
+
+   ```yaml
+   services:
+     backproof-runner:
+       image: backproofhq/runner:latest
+       command: agent
+       restart: unless-stopped
+       # Lets a running restore test finish when the container stops.
+       stop_grace_period: 30m
+       environment:
+         BACKPROOF_TOKEN: ${BACKPROOF_TOKEN}
+       volumes:
+         - /var/run/docker.sock:/var/run/docker.sock
+         - backproof-work:/var/lib/backproof
+
+   volumes:
+     backproof-work:
+   ```
+
+3. Add `BACKPROOF_TOKEN` to the service's environment variables on the platform, then deploy. Don't write the token into the Compose file, which often ends up in Git.
+
+The platform can read the token, and so can anyone with access to Docker on that host. Use one token per runner. The other settings in [config.md](config.md) work the same way: add them under `environment`.
+
+To update, redeploy so the platform pulls the new image. Unlike the install script, it doesn't put the previous version back if the update fails. To remove the runner, delete the service and its volume, then delete the runner in the dashboard.
 
 ## Check a runner
 
