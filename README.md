@@ -2,7 +2,7 @@
 
 The Backproof runner proves that your latest Postgres backup actually restores. It runs in your own infrastructure, restores the backup into a throwaway container, runs checks on it and reports metadata to [Backproof](https://app.backproof.dev). Your data never leaves your machine.
 
-> **Status:** early development. There is no release yet. `backproof register`, `backproof agent`, `backproof run --once`, `backproof version` and the development command `backproof restore --file <path>` work so far.
+> **Status:** beta. 0.x releases are for beta testers, and 1.0.0 follows once the beta is done. See [Install](docs/install.md) to get started.
 
 ## Documentation
 
