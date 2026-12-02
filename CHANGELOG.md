@@ -4,6 +4,24 @@ All notable changes to the Backproof runner are documented here. The project fol
 
 ## Unreleased
 
+## 0.1.0 - 2026-12-02
+
+The first stable release, for beta testers. `latest` points at it. The runner is the same as 0.1.0-beta.2.
+
+### Added
+
+- `docs/install.md` covers running the runner from a Compose file on Dokploy, Coolify, Portainer and similar platforms, with the token from the dashboard's Docker Compose tab.
+
+### Included from the pre-releases
+
+- Install, update and remove the runner with one command: `curl -fsSL https://get.backproof.dev | sh -s -- --token bp_inst_...`. It also runs from cron, GitHub Actions and GitLab CI.
+- Backups from Postgres 14 to 18 in S3-compatible storage, as plain SQL or custom-format dumps. They can be compressed with gzip or zstd, encrypted with age or GPG, and packed in a zip or tar archive.
+- Each backup is restored in a throwaway container with no network access, then checked for missing tables, row counts and the age of its newest row.
+- Only metadata leaves the machine. [docs/payload.md](https://github.com/backproofhq/runner/blob/v0.1.0/docs/payload.md) lists every field.
+- Signed checksums and images, with SBOMs.
+
+[0.1.0-beta.1](https://github.com/backproofhq/runner/releases/tag/v0.1.0-beta.1) and [0.1.0-beta.2](https://github.com/backproofhq/runner/releases/tag/v0.1.0-beta.2) list the details.
+
 ## 0.1.0-beta.2 - 2026-11-25
 
 A pre-release for beta testers. Install it with `--version 0.1.0-beta.2`. `latest` doesn't point at it.

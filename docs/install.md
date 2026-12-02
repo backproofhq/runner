@@ -226,7 +226,7 @@ Create a CI token on the **Add runner** page and save it as a masked CI/CD varia
 
 ```yaml
 include:
-  - remote: https://raw.githubusercontent.com/backproofhq/runner/main/ci/gitlab/backproof.gitlab-ci.yml
+  - remote: https://raw.githubusercontent.com/backproofhq/runner/v0.1.0/ci/gitlab/backproof.gitlab-ci.yml
 ```
 
 Then add a pipeline schedule under **Build > Pipeline schedules**. The template runs on schedules and manual pipelines, using Docker-in-Docker, so it needs a runner that allows privileged containers. GitLab.com's shared runners do. A protected variable only reaches protected branches.
